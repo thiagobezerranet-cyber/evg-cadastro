@@ -392,6 +392,14 @@
             <option value="ativo">Ativos</option>
             <option value="arquivado">Arquivados</option>
           </select>
+          <select id="filtro-novos" class="px-4 py-2 border border-gray-300 rounded-lg text-sm" onchange="filtrarVoluntarios()">
+            <option value="todos">Entrada: todos</option>
+            <option value="30">Novos (30 dias)</option>
+            <option value="60">Novos (60 dias)</option>
+            <option value="90">Novos (90 dias)</option>
+            <option value="mes">Novos deste mês</option>
+            <option value="ano">Novos deste ano</option>
+          </select>
         </div>
 
         <div id="contador-voluntarios" class="mb-3 text-sm text-gray-600 flex flex-wrap gap-x-4 gap-y-1">
@@ -402,6 +410,10 @@
           <span>Obreiros: <strong id="cont-obreiros">0</strong></span>
           <span class="text-gray-400">|</span>
           <span>Voluntários / evangelistas: <strong id="cont-voluntarios-tipo">0</strong></span>
+          <span class="text-gray-400">|</span>
+          <span class="text-sky-700">Novos no mês: <strong id="cont-novos-mes">0</strong></span>
+          <span class="text-gray-400">|</span>
+          <span class="text-sky-700">Novos no ano: <strong id="cont-novos-ano">0</strong></span>
         </div>
 
         <div class="bg-white rounded-xl shadow overflow-hidden">
@@ -822,7 +834,10 @@
       <!-- DETALHE DO VOLUNTÁRIO -->
       <div id="page-detalhe" class="page hidden">
         <div class="flex items-center justify-between mb-6">
-          <h1 class="text-2xl font-bold text-evg-blue" id="detalhe-nome">—</h1>
+          <div>
+            <h1 class="text-2xl font-bold text-evg-blue" id="detalhe-nome">—</h1>
+            <p id="detalhe-entrada" class="text-sm text-sky-700 mt-1"></p>
+          </div>
           <div class="flex gap-2">
             <button onclick="editarVoluntario()" class="bg-evg-blue text-white px-4 py-2 rounded-lg text-sm">Editar</button>
             <button onclick="downloadFicha()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm">Download</button>
@@ -2376,11 +2391,55 @@
       return v.tipo_obreiro === true || v.funcao_evg === 'Obreiro' || v.funcao_evg === 'Coordenador de Projeto' || v.funcao_evg === 'Coordenador Geral' || v.funcao_evg === 'Secretária';
     }
 
+    /** Data de entrada no sistema (cadastro). Usa created_at do Supabase. */
+    function dataCadastroVol(v) {
+      if (!v) return null;
+      const raw = v.created_at || v.cadastrado_em || null;
+      if (!raw) return null;
+      const d = new Date(raw);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function formatDataCadastro(v) {
+      const d = dataCadastroVol(v);
+      if (!d) return '';
+      return d.toLocaleDateString('pt-BR');
+    }
+
+    /** Novo conforme filtro: 30/60/90 dias, mês ou ano corrente */
+    function isVoluntarioNovo(v, modo) {
+      const d = dataCadastroVol(v);
+      if (!d) return false;
+      const agora = new Date();
+      if (modo === 'mes') {
+        return d.getFullYear() === agora.getFullYear() && d.getMonth() === agora.getMonth();
+      }
+      if (modo === 'ano') {
+        return d.getFullYear() === agora.getFullYear();
+      }
+      const dias = parseInt(modo, 10);
+      if (!dias) return false;
+      const limite = new Date(agora.getTime() - dias * 24 * 60 * 60 * 1000);
+      return d >= limite;
+    }
+
+    /** Selo visual: até 30 dias = bem novo; até 90 = recente */
+    function seloNovoHtml(v) {
+      if (isVoluntarioNovo(v, '30')) {
+        return '<span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-sky-100 text-sky-800 align-middle">NOVO</span>';
+      }
+      if (isVoluntarioNovo(v, '90')) {
+        return '<span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 align-middle">Recente</span>';
+      }
+      return '';
+    }
+
     function renderTabela() {
       const busca = document.getElementById('busca')?.value.toLowerCase() || '';
       const filtroProj = document.getElementById('filtro-projeto')?.value || '';
       const filtroTipo = document.getElementById('filtro-tipo')?.value || '';
       const filtroStatus = document.getElementById('filtro-status')?.value || 'todos';
+      const filtroNovos = document.getElementById('filtro-novos')?.value || 'todos';
 
       let lista = [...voluntarios];
 
@@ -2396,6 +2455,9 @@
         lista = lista.filter(v => isObreiroTipo(v));
       } else if (filtroTipo === 'voluntarios') {
         lista = lista.filter(v => !isObreiroTipo(v));
+      }
+      if (filtroNovos && filtroNovos !== 'todos') {
+        lista = lista.filter(v => isVoluntarioNovo(v, filtroNovos));
       }
       if (busca) {
         lista = lista.filter(v =>
@@ -2419,6 +2481,10 @@
       if (elTot) elTot.textContent = totalAll;
       if (elObr) elObr.textContent = nObreiros;
       if (elVol) elVol.textContent = nVols;
+      const elNovMes = document.getElementById('cont-novos-mes');
+      const elNovAno = document.getElementById('cont-novos-ano');
+      if (elNovMes) elNovMes.textContent = voluntarios.filter(v => isVoluntarioNovo(v, 'mes')).length;
+      if (elNovAno) elNovAno.textContent = voluntarios.filter(v => isVoluntarioNovo(v, 'ano')).length;
 
       const tbody = document.getElementById('tabela-voluntarios');
       const sem = document.getElementById('sem-resultados');
@@ -2441,7 +2507,7 @@
 
         return `
         <tr class="hover:bg-gray-50">
-          <td class="px-4 py-3 font-medium">${v.nome || '—'}</td>
+          <td class="px-4 py-3 font-medium">${v.nome || '—'}${seloNovoHtml(v)}${formatDataCadastro(v) ? `<div class="text-[10px] text-gray-400 font-normal mt-0.5">Entrou ${formatDataCadastro(v)}</div>` : ''}</td>
           <td class="px-4 py-3">${v.telefone || '—'}</td>
           <td class="px-4 py-3">${v.projeto_principal || '—'}</td>
           <td class="px-4 py-3">${v.funcao_evg || v.posicao || '—'}</td>
@@ -2470,6 +2536,11 @@
       voluntarioAtualId = id;
 
       document.getElementById('detalhe-nome').textContent = v.nome;
+      const detNovo = document.getElementById('detalhe-entrada');
+      if (detNovo) {
+        const dt = formatDataCadastro(v);
+        detNovo.textContent = dt ? ('Entrada no sistema: ' + dt + (isVoluntarioNovo(v, '90') ? ' · novo/recente' : '')) : '';
+      }
       
       const fotoHtml = v.foto 
         ? `<img src="${v.foto}" class="w-28 h-28 rounded-full object-cover border-2 border-evg-blue">`
