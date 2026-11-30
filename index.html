@@ -445,72 +445,85 @@
 
       <!-- LISTA DE VOLUNTÁRIOS -->
       <div id="page-voluntarios" class="page hidden">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-          <h1 class="text-2xl font-bold text-evg-blue">Voluntários</h1>
-          <button onclick="showPage('novo')" class="bg-evg-blue hover:bg-evg-dark text-white px-4 py-2 rounded-lg text-sm font-medium">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-evg-dark">Voluntários</h1>
+            <p class="text-sm text-evg-muted mt-1">Lista completa com selo de quem entrou recentemente</p>
+          </div>
+          <button onclick="showPage('novo')"
+                  class="bg-evg-blue hover:bg-evg-dark text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-soft">
             + Novo Cadastro
           </button>
         </div>
 
-        <div class="bg-white rounded-xl shadow p-4 mb-4 flex flex-col sm:flex-row gap-3">
-          <input type="text" id="busca" placeholder="Buscar por nome ou telefone..."
-                 class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-sm"
-                 oninput="filtrarVoluntarios()">
-          <select id="filtro-projeto" class="px-4 py-2 border border-gray-300 rounded-lg text-sm" onchange="filtrarVoluntarios()">
-            <option value="">Todos os projetos</option>
-          </select>
-          <select id="filtro-tipo" class="px-4 py-2 border border-gray-300 rounded-lg text-sm" onchange="filtrarVoluntarios()">
-            <option value="">Todos os tipos</option>
-            <option value="obreiros">Só obreiros</option>
-            <option value="voluntarios">Só voluntários / evangelistas</option>
-          </select>
-          <select id="filtro-status" class="px-4 py-2 border border-gray-300 rounded-lg text-sm" onchange="filtrarVoluntarios()">
-            <option value="todos">Todos</option>
-            <option value="ativo">Ativos</option>
-            <option value="arquivado">Arquivados</option>
-          </select>
-          <select id="filtro-novos" class="px-4 py-2 border border-gray-300 rounded-lg text-sm" onchange="filtrarVoluntarios()">
-            <option value="todos">Entrada: todos</option>
-            <option value="30">Novos (30 dias)</option>
-            <option value="60">Novos (60 dias)</option>
-            <option value="90">Novos (90 dias)</option>
-            <option value="mes">Novos deste mês</option>
-            <option value="ano">Novos deste ano</option>
-          </select>
+        <div class="dash-panel mb-4">
+          <div class="flex flex-col lg:flex-row gap-3">
+            <input type="text" id="busca" placeholder="Buscar por nome ou telefone..."
+                   class="flex-1 px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white"
+                   oninput="filtrarVoluntarios()">
+            <select id="filtro-projeto" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white" onchange="filtrarVoluntarios()">
+              <option value="">Todos os projetos</option>
+            </select>
+            <select id="filtro-tipo" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white" onchange="filtrarVoluntarios()">
+              <option value="">Todos os tipos</option>
+              <option value="obreiros">Só obreiros</option>
+              <option value="voluntarios">Só voluntários / evangelistas</option>
+            </select>
+            <select id="filtro-status" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white" onchange="filtrarVoluntarios()">
+              <option value="todos">Todos</option>
+              <option value="ativo">Ativos</option>
+              <option value="arquivado">Arquivados</option>
+            </select>
+            <select id="filtro-novos" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white" onchange="filtrarVoluntarios()">
+              <option value="todos">Entrada: todos</option>
+              <option value="30">Novos (30 dias)</option>
+              <option value="60">Novos (60 dias)</option>
+              <option value="90">Novos (90 dias)</option>
+              <option value="mes">Novos deste mês</option>
+              <option value="ano">Novos deste ano</option>
+            </select>
+          </div>
         </div>
 
-        <div id="contador-voluntarios" class="mb-3 text-sm text-gray-600 flex flex-wrap gap-x-4 gap-y-1">
-          <span>Exibindo: <strong id="cont-exibindo">0</strong></span>
-          <span class="text-gray-400">|</span>
-          <span>Total cadastrados: <strong id="cont-total">0</strong></span>
-          <span class="text-gray-400">|</span>
-          <span>Obreiros: <strong id="cont-obreiros">0</strong></span>
-          <span class="text-gray-400">|</span>
-          <span>Voluntários / evangelistas: <strong id="cont-voluntarios-tipo">0</strong></span>
-          <span class="text-gray-400">|</span>
-          <span class="text-sky-700">Novos no mês: <strong id="cont-novos-mes">0</strong></span>
-          <span class="text-gray-400">|</span>
-          <span class="text-sky-700">Novos no ano: <strong id="cont-novos-ano">0</strong></span>
+        <div id="contador-voluntarios" class="mb-4 flex flex-wrap gap-2 text-sm">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white shadow-soft text-evg-dark">
+            Exibindo <strong id="cont-exibindo">0</strong>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white shadow-soft text-evg-dark">
+            Total <strong id="cont-total">0</strong>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white shadow-soft text-evg-dark">
+            Obreiros <strong id="cont-obreiros">0</strong>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white shadow-soft text-evg-dark">
+            Evangelistas <strong id="cont-voluntarios-tipo">0</strong>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-50 text-sky-800 font-medium">
+            Novos no mês <strong id="cont-novos-mes">0</strong>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-50 text-sky-800 font-medium">
+            Novos no ano <strong id="cont-novos-ano">0</strong>
+          </span>
         </div>
 
-        <div class="bg-white rounded-xl shadow overflow-hidden">
+        <div class="dash-panel overflow-hidden !p-0">
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
-              <thead class="bg-evg-blue text-white">
-                <tr>
-                  <th class="text-left px-4 py-3">Nome</th>
-                  <th class="text-left px-4 py-3">Telefone</th>
-                  <th class="text-left px-4 py-3">Projeto Principal</th>
-                  <th class="text-left px-4 py-3">Função</th>
-                  <th class="text-left px-4 py-3">Status</th>
-                  <th class="text-left px-4 py-3">Último Atendimento</th>
-                  <th class="text-right px-4 py-3">Ações</th>
+              <thead>
+                <tr class="bg-evg-dark text-white">
+                  <th class="text-left px-4 py-3.5 font-semibold text-[12px]">Nome</th>
+                  <th class="text-left px-4 py-3.5 font-semibold text-[12px]">Telefone</th>
+                  <th class="text-left px-4 py-3.5 font-semibold text-[12px]">Projeto</th>
+                  <th class="text-left px-4 py-3.5 font-semibold text-[12px]">Função</th>
+                  <th class="text-left px-4 py-3.5 font-semibold text-[12px]">Status</th>
+                  <th class="text-left px-4 py-3.5 font-semibold text-[12px]">Atendimento</th>
+                  <th class="text-right px-4 py-3.5 font-semibold text-[12px]">Ações</th>
                 </tr>
               </thead>
               <tbody id="tabela-voluntarios" class="divide-y divide-gray-100"></tbody>
             </table>
           </div>
-          <div id="sem-resultados" class="hidden p-8 text-center text-gray-500">Nenhum voluntário encontrado.</div>
+          <div id="sem-resultados" class="hidden p-10 text-center text-evg-muted">Nenhum voluntário encontrado.</div>
         </div>
       </div>
 
@@ -2574,30 +2587,41 @@
       if (sem) sem.classList.add('hidden');
 
       tbody.innerHTML = lista.map(v => {
-        // Último atendimento desta pessoa
         const atends = (typeof atendimentos !== 'undefined' ? atendimentos : [])
           .filter(a => a.voluntario_id === v.id)
           .sort((a, b) => new Date(b.data) - new Date(a.data));
         const ultimo = atends.length > 0
           ? new Date(atends[0].data).toLocaleDateString('pt-BR')
           : '—';
+        const ini = String(v.nome || '?').trim().split(/\s+/).slice(0, 2).map(p => (p[0] || '')).join('').toUpperCase() || '?';
+        const entrou = formatDataCadastro(v);
+        const ativo = !(v.status === 'arquivado');
+        const nomeEsc = (v.nome || '').replace(/'/g, "\\'");
 
         return `
-        <tr class="hover:bg-gray-50">
-          <td class="px-4 py-3 font-medium">${v.nome || '—'}${seloNovoHtml(v)}${formatDataCadastro(v) ? `<div class="text-[10px] text-gray-400 font-normal mt-0.5">Entrou ${formatDataCadastro(v)}</div>` : ''}</td>
-          <td class="px-4 py-3">${v.telefone || '—'}</td>
-          <td class="px-4 py-3">${v.projeto_principal || '—'}</td>
-          <td class="px-4 py-3">${v.funcao_evg || v.posicao || '—'}</td>
+        <tr class="hover:bg-slate-50/80 transition-colors">
           <td class="px-4 py-3">
-            <span class="px-2 py-0.5 rounded-full text-xs ${v.status === 'ativo' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}">
-              ${v.status === 'ativo' ? 'Ativo' : 'Arquivado'}
+            <div class="flex items-center gap-3 min-w-[180px]">
+              <div class="w-9 h-9 rounded-full bg-sky-50 text-sky-800 flex items-center justify-center text-[11px] font-extrabold flex-none">${ini}</div>
+              <div class="min-w-0">
+                <div class="font-semibold text-evg-dark truncate">${v.nome || '—'}${seloNovoHtml(v)}</div>
+                ${entrou ? `<div class="text-[10px] text-evg-muted">Entrou ${entrou}</div>` : ''}
+              </div>
+            </div>
+          </td>
+          <td class="px-4 py-3 text-gray-700 whitespace-nowrap">${v.telefone || '—'}</td>
+          <td class="px-4 py-3 text-gray-700">${v.projeto_principal || '—'}</td>
+          <td class="px-4 py-3 text-gray-700">${v.funcao_evg || v.posicao || '—'}</td>
+          <td class="px-4 py-3">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${ativo ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600'}">
+              ${ativo ? 'Ativo' : 'Arquivado'}
             </span>
           </td>
-          <td class="px-4 py-3 text-sm ${ultimo === '—' ? 'text-gray-400' : 'text-evg-blue'}">${ultimo}</td>
-          <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
-            <button onclick="verDetalhe('${v.id}')" class="text-evg-blue hover:underline text-sm">Ver</button>
-            <button onclick="editarPorId('${v.id}')" class="text-gray-600 hover:underline text-sm">Editar</button>
-            <button onclick="excluirVoluntario('${v.id}', '${(v.nome || '').replace(/'/g, "\\'")}')" class="text-red-600 hover:underline text-sm">Excluir</button>
+          <td class="px-4 py-3 text-sm ${ultimo === '—' ? 'text-gray-400' : 'text-evg-blue font-medium'}">${ultimo}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">
+            <button onclick="verDetalhe('${v.id}')" class="text-evg-blue hover:underline text-sm font-semibold mr-2">Ver</button>
+            <button onclick="editarPorId('${v.id}')" class="text-gray-500 hover:underline text-sm mr-2">Editar</button>
+            <button onclick="excluirVoluntario('${v.id}', '${nomeEsc}')" class="text-red-500 hover:underline text-sm">Excluir</button>
           </td>
         </tr>
       `}).join('');
