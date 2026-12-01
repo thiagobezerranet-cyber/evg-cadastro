@@ -170,24 +170,12 @@
                   class="sidebar-link w-full flex items-center gap-3 text-left">
             <span>🎂</span> Aniversários
           </button>
-          <button onclick="showPage('novo')" data-page="novo"
-                  class="sidebar-link w-full flex items-center gap-3 text-left">
-            <span>➕</span> Novo Cadastro
-          </button>
           <button onclick="showPage('atendimento')" data-page="atendimento"
                   class="sidebar-link w-full flex items-center gap-3 text-left">
             <span>🗣️</span> Atendimento
           </button>
 
           <div class="nav-group">Trabalho</div>
-          <button onclick="showPage('projetos')" data-page="projetos"
-                  class="sidebar-link w-full flex items-center gap-3 text-left">
-            <span>📁</span> Projetos
-          </button>
-          <button onclick="showPage('form-grupo')" data-page="form-grupo"
-                  class="sidebar-link w-full flex items-center gap-3 text-left">
-            <span>✏️</span> Preencher relatório
-          </button>
           <button onclick="showPage('relatorios-grupos')" data-page="relatorios-grupos"
                   class="sidebar-link w-full flex items-center gap-3 text-left">
             <span>📋</span> Relatórios
@@ -200,13 +188,17 @@
                   class="sidebar-link w-full flex items-center gap-3 text-left">
             <span>🏠</span> Núcleos
           </button>
-          <button onclick="showPage('eventos')" data-page="eventos"
-                  class="sidebar-link w-full flex items-center gap-3 text-left">
-            <span>📅</span> Eventos
-          </button>
           <button onclick="showPage('almas')" data-page="almas"
                   class="sidebar-link w-full flex items-center gap-3 text-left">
             <span>✝️</span> Almas / Domingo
+          </button>
+          <button onclick="showPage('projetos')" data-page="projetos"
+                  class="sidebar-link w-full flex items-center gap-3 text-left">
+            <span>📁</span> Projetos
+          </button>
+          <button onclick="showPage('eventos')" data-page="eventos"
+                  class="sidebar-link w-full flex items-center gap-3 text-left">
+            <span>📅</span> Eventos
           </button>
           <button onclick="showPage('melhorias')" data-page="melhorias"
                   class="sidebar-link w-full flex items-center gap-3 text-left">
@@ -1107,6 +1099,8 @@
 
       <!-- FORMULÁRIO COORDENADOR: Acompanhamento do Grupo -->
       <div id="page-form-grupo" class="page hidden">
+        <button type="button" id="btn-voltar-relatorios" onclick="showPage('relatorios-grupos')"
+                class="text-sm text-evg-blue font-semibold hover:underline mb-3 hidden">← Voltar aos relatórios</button>
         <h1 class="text-2xl font-bold text-evg-blue mb-2">Acompanhamento dos Grupos da EVG</h1>
         <p class="text-sm text-gray-500 mb-6">Preencha o relatório do seu grupo e clique em Salvar.</p>
 
@@ -1276,11 +1270,18 @@
 
       <!-- LISTA DE RELATÓRIOS (só gestão) -->
       <div id="page-relatorios-grupos" class="page hidden">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-          <h1 class="text-2xl font-bold text-evg-blue">Relatórios dos Grupos</h1>
-          <div class="flex items-center gap-2">
-            <label class="text-sm text-gray-600">Mês:</label>
-            <select id="filtro-mes-relatorio" class="px-3 py-2 border rounded-lg text-sm" onchange="renderRelatoriosGrupos()">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-evg-dark">Relatórios</h1>
+            <p class="text-sm text-evg-muted mt-1">Relatórios enviados pelos coordenadores dos grupos</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="showPage('form-grupo')"
+                    class="bg-evg-blue hover:bg-evg-dark text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-soft">
+              + Preencher relatório
+            </button>
+            <label class="text-sm text-evg-muted ml-1">Mês</label>
+            <select id="filtro-mes-relatorio" class="px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white" onchange="renderRelatoriosGrupos()">
               <option value="">Todos</option>
             </select>
           </div>
@@ -2191,6 +2192,20 @@
         btn.classList.toggle('active', btn.dataset.page === page);
       });
       try { fecharMenuMobile(); } catch (e) {}
+
+      // Gestão preenche relatório a partir da tela Relatórios → botão voltar
+      const btnVoltarRel = document.getElementById('btn-voltar-relatorios');
+      if (btnVoltarRel) {
+        const gestaoVisivel = document.getElementById('menu-gestao') &&
+          !document.getElementById('menu-gestao').classList.contains('hidden');
+        btnVoltarRel.classList.toggle('hidden', !(page === 'form-grupo' && gestaoVisivel));
+      }
+      // Destacar "Relatórios" no menu quando está preenchendo o formulário
+      if (page === 'form-grupo') {
+        document.querySelectorAll('.sidebar-link').forEach(btn => {
+          if (btn.dataset.page === 'relatorios-grupos') btn.classList.add('active');
+        });
+      }
 
       if (page === 'voluntarios') renderTabela();
       if (page === 'aniversarios') {
