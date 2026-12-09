@@ -192,10 +192,6 @@
                   class="sidebar-link w-full flex items-center gap-3 text-left">
             <span>✝️</span> Almas / Domingo
           </button>
-          <button onclick="showPage('projetos')" data-page="projetos"
-                  class="sidebar-link w-full flex items-center gap-3 text-left">
-            <span>📁</span> Projetos
-          </button>
           <button onclick="showPage('eventos')" data-page="eventos"
                   class="sidebar-link w-full flex items-center gap-3 text-left">
             <span>📅</span> Eventos
@@ -1280,6 +1276,10 @@
                     class="bg-evg-blue hover:bg-evg-dark text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-soft">
               + Preencher relatório
             </button>
+            <label class="text-sm text-evg-muted ml-1">Projeto</label>
+            <select id="filtro-grupo-relatorio" class="px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white" onchange="renderRelatoriosGrupos()">
+              <option value="">Todos</option>
+            </select>
             <label class="text-sm text-evg-muted ml-1">Mês</label>
             <select id="filtro-mes-relatorio" class="px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white" onchange="renderRelatoriosGrupos()">
               <option value="">Todos</option>
@@ -1365,7 +1365,7 @@
             </div>
             <div>
               <label class="block text-sm font-medium mb-1">Grupo / projeto *</label>
-              <select id="evt-grupo" required class="w-full px-3 py-2 border rounded-lg text-sm">
+              <select id="evt-grupo" required class="w-full px-3 py-2 border rounded-lg text-sm" onchange="preencherCoordEventoPorGrupo()">
                 <option value="">Selecione</option>
               </select>
             </div>
@@ -3471,13 +3471,25 @@
 
     function atualizarFiltroMes() {
       const sel = document.getElementById('filtro-mes-relatorio');
-      if (!sel) return;
-      const atual = sel.value;
-      const meses = [...new Set(relatoriosGrupos.map(r => r.mes || mesKey(r.data)))].sort().reverse();
-      sel.innerHTML = '<option value="">Todos os meses</option>' + meses.map(m =>
-        `<option value="${m}">${mesLabel(m)}</option>`
-      ).join('');
-      if (meses.includes(atual)) sel.value = atual;
+      if (sel) {
+        const atual = sel.value;
+        const meses = [...new Set(relatoriosGrupos.map(r => r.mes || mesKey(r.data)))].sort().reverse();
+        sel.innerHTML = '<option value="">Todos os meses</option>' + meses.map(m =>
+          `<option value="${m}">${mesLabel(m)}</option>`
+        ).join('');
+        if (meses.includes(atual)) sel.value = atual;
+      }
+      const selG = document.getElementById('filtro-grupo-relatorio');
+      if (selG) {
+        const atualG = selG.value;
+        const grupos = [...new Set(
+          (relatoriosGrupos || []).map(r => (r.grupo || '').trim()).filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        selG.innerHTML = '<option value="">Todos os projetos</option>' + grupos.map(g =>
+          `<option value="${String(g).replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">${g}</option>`
+        ).join('');
+        if (grupos.includes(atualG)) selG.value = atualG;
+      }
     }
 
     function renderRelatoriosGrupos() {
@@ -3486,10 +3498,14 @@
 
       atualizarFiltroMes();
       const filtroMes = document.getElementById('filtro-mes-relatorio')?.value || '';
+      const filtroGrupo = document.getElementById('filtro-grupo-relatorio')?.value || '';
 
       let lista = [...relatoriosGrupos];
       if (filtroMes) {
         lista = lista.filter(r => (r.mes || mesKey(r.data)) === filtroMes);
+      }
+      if (filtroGrupo) {
+        lista = lista.filter(r => (r.grupo || '').trim() === filtroGrupo);
       }
       lista.sort((a, b) => new Date(b.data) - new Date(a.data));
 
@@ -5271,6 +5287,54 @@
     });
 
     // ===================== EVENTOS / PENDÊNCIAS =====================
+    /** Preenche coordenador e contato a partir do cadastro de voluntários do projeto */
+    function preencherCoordEventoPorGrupo() {
+      const grupo = (document.getElementById('evt-grupo')?.value || '').trim();
+      const nomeEl = document.getElementById('evt-coordenador');
+      const contEl = document.getElementById('evt-contato');
+      if (!grupo || !nomeEl) return;
+
+      const lista = voluntarios || [];
+      const gNorm = (typeof partNorm === 'function') ? partNorm(grupo) : grupo.toLowerCase();
+
+      function mesmoProjeto(v) {
+        const pp = (v.projeto_principal || '').trim();
+        const cd = (v.coordenador_de || '').trim();
+        const projs = Array.isArray(v.projetos) ? v.projetos : [];
+        const n = (s) => (typeof partNorm === 'function' ? partNorm(s) : String(s || '').toLowerCase());
+        if (n(pp) === gNorm || n(cd) === gNorm) return true;
+        return projs.some(p => n(p) === gNorm);
+      }
+
+      function ehCoord(v) {
+        if (v.eh_coordenador === true || v.eh_coordenador === 'sim' || v.eh_coordenador === 'Sim') return true;
+        const f = (v.funcao_evg || v.posicao || '');
+        return /coordenador/i.test(f);
+      }
+
+      // 1) Coordenador ligado ao projeto
+      let coord = lista.find(v => mesmoProjeto(v) && ehCoord(v));
+      // 2) Quem tem coordenador_de = este grupo
+      if (!coord) {
+        coord = lista.find(v => {
+          const cd = (v.coordenador_de || '').trim();
+          const n = (typeof partNorm === 'function') ? partNorm(cd) : cd.toLowerCase();
+          return n === gNorm;
+        });
+      }
+      // 3) Fallback: primeiro obreiro do projeto
+      if (!coord) {
+        coord = lista.find(v => mesmoProjeto(v) && typeof isObreiroTipo === 'function' && isObreiroTipo(v));
+      }
+
+      if (coord) {
+        nomeEl.value = coord.nome || '';
+        if (contEl) {
+          contEl.value = coord.telefone || coord.whatsapp || coord.email || '';
+        }
+      }
+    }
+
     function initFormEvento() {
       const sel = document.getElementById('evt-grupo');
       if (sel && sel.options.length <= 1) {
@@ -5940,6 +6004,11 @@
       return s.trim();
     }
 
+    function partTemPrefixoTitulo(nome) {
+      return /^(obr\.?|obreiro|obreira|coord\.?|coordenador\(a\)?|coordenadora|dona|don|sr\.?|sra\.?|senhor\(a\)?|senhora)\b/i
+        .test(String(nome || '').trim());
+    }
+
     // Chave base: minúsculo, sem acento, sem "Obr"/"Dona"
     function partNomeChave(nome) {
       return partNorm(partNomeLimpo(nome));
@@ -5947,25 +6016,72 @@
 
     // Mesma pessoa? Exacto OU um nome é o começo do outro
     // Ex.: "Eurídice" = "Eurídice Ferreira da Silva"
-    // NÃO junta "Maria Silva" com "Maria Santos" (sobrenomes diferentes)
+    // NÃO junta "Maria Silva" com "Maria Santos"
     // NÃO junta "Thiago" com "Tiago"
+    // NÃO junta "Aline" com "Obr Aline" se as DUAS existirem no cadastro
     function partNomesMesmaPessoa(a, b) {
+      const fullA = partNorm(a);
+      const fullB = partNorm(b);
+      if (fullA && fullA === fullB) return true;
+
       const ka = partNomeChave(a);
       const kb = partNomeChave(b);
       if (!ka || !kb) return false;
-      if (ka === kb) return true;
+
+      if (ka === kb) {
+        // Título diferente (Obr vs sem) + 2+ pessoas no cadastro com essa chave → pessoas distintas
+        if (partTemPrefixoTitulo(a) !== partTemPrefixoTitulo(b)) {
+          const cands = (voluntarios || []).filter(v => partNomeChave(v.nome) === ka);
+          if (cands.length >= 2) return false;
+          const temTituloCad = cands.some(v =>
+            partTemPrefixoTitulo(v.nome) || (typeof isObreiroTipo === 'function' && isObreiroTipo(v))
+          );
+          const temSemCad = cands.some(v =>
+            !partTemPrefixoTitulo(v.nome) && !(typeof isObreiroTipo === 'function' && isObreiroTipo(v))
+          );
+          if (temTituloCad && temSemCad) return false;
+        }
+        return true;
+      }
       if (ka.startsWith(kb + ' ') || kb.startsWith(ka + ' ')) return true;
       return false;
     }
 
     function partAcharVoluntarioCadastro(nome) {
       const lista = voluntarios || [];
-      // 1) chave exata
-      let vol = lista.find(v => partNomeChave(v.nome) === partNomeChave(nome));
+      const raw = String(nome || '').trim();
+      if (!raw) return null;
+
+      // 1) Match exato do nome como está cadastrado ("Obr Aline" ≠ "Aline")
+      const full = partNorm(raw);
+      let vol = lista.find(v => partNorm(v.nome) === full);
       if (vol) return vol;
-      // 2) um contém o outro (Eurídice ↔ Eurídice Completa)
-      vol = lista.find(v => partNomesMesmaPessoa(v.nome, nome));
-      return vol || null;
+
+      const key = partNomeChave(raw);
+      const inputTitulo = partTemPrefixoTitulo(raw);
+
+      const candidatos = lista.filter(v => {
+        const vk = partNomeChave(v.nome);
+        if (vk === key) return true;
+        if (key.startsWith(vk + ' ') || vk.startsWith(key + ' ')) return true;
+        return false;
+      });
+      if (candidatos.length === 0) return null;
+      if (candidatos.length === 1) return candidatos[0];
+
+      // Várias pessoas com o mesmo primeiro nome: respeitar Obr / evangelista
+      if (inputTitulo) {
+        const comTitulo = candidatos.find(v => partTemPrefixoTitulo(v.nome));
+        if (comTitulo) return comTitulo;
+        const obr = candidatos.find(v => typeof isObreiroTipo === 'function' && isObreiroTipo(v));
+        if (obr) return obr;
+      } else {
+        const semTitulo = candidatos.find(v =>
+          !partTemPrefixoTitulo(v.nome) && !(typeof isObreiroTipo === 'function' && isObreiroTipo(v))
+        );
+        if (semTitulo) return semTitulo;
+      }
+      return candidatos[0];
     }
 
     function partNomeDisplay(nome) {
